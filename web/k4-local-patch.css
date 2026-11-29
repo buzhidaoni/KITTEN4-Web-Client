@@ -1,0 +1,51 @@
+.loginContainer--ttjvv,
+[title="codemao-login iframe"] { display: none !important; }
+.login_btn_text--dlbw8,
+.user-avatar--5M-Oh,
+[class*=login_btn],
+[class*=userInfo],
+[class*=loginBtn] { display: none !important; }
+[data-report-click="文件-新建"],
+[data-report-click="文件-打开"],
+[data-report-click="文件-另存为"],
+[data-report-click="文件-还原历史版本"] { display: none !important; }
+[data-report-click="背包-入口"],
+[data-report-click="保存"],
+[data-report-click="发布-入口"],
+[data-report-click="协作-点击总量"] { display: none !important; }
+.header_left--2fGMr > div:nth-child(4) { display: none !important; }
+.header_right--3WS8X { gap: 8px !important; }
+[class*=tutorial_modal_container],
+[class*=tutorial_mask],
+[class*=ai-lab-mask],
+[class*=confirm-tips-content] { display: none !important; }
+.blur { filter: none !important; }
+[class*=material-gold],
+[class*=material_gold] { display: none !important; }
+.icon_container_in_code_book,
+.code_book--2k-fh { display: none !important; }
+.midi-painter-container--1qzxr .header-background,
+.midi-painter-container--1qzxr .speaker,
+.midi-painter-container--1qzxr #cartoon-role,
+.midi-painter-container--1qzxr #cartoon-obb-role,
+.midi-painter-container--1qzxr .role-tip-dialog,
+.midi-painter-container--1qzxr .guide-dialog,
+.midi-painter-container--1qzxr .guide-cartoon-role { display: none !important; }
+[class*=block_description],
+[class*=hardware_feedback_tip],
+[class*=hardware_tip] { display: none !important; }
+.logo_wrap--i92kw { cursor: default !important; }
+[class*=red-dot],
+[class*=red_dot] { display: none !important; }
+.entity_wrap--3BHkT.selected--13WAl .delete_icon--R4Rze { display: none !important; }
+.entity_wrap--3BHkT:hover .delete_icon--R4Rze { display: block !important; }
+[class*="entity_wrap--"]:not(:hover) [class*="delete_icon"] { display: none !important; }
+[data-report-click="角色栏-随机添加"] { display: none !important; }
+#__k4_import_loader.tc-loader-wrap--28Vut { z-index: 9999; background: #f9f9f9; }
+#__k4_import_loader .k4-loader-video video { object-fit: contain; }
+.connection-status--3j7U1 { display: none !important; }
+#k4-github-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; color: inherit; opacity: .85; flex: 0 0 auto;
+}
+#k4-github-link:hover { opacity: 1; }

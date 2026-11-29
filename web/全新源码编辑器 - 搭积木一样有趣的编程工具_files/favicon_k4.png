@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Error>
+  <Code>NoSuchKey</Code>
+  <Message>The specified key does not exist.</Message>
+  <RequestId>6B0992B41FAD1735354530F6</RequestId>
+  <HostId>creation-codemao.oss-cn-hangzhou.aliyuncs.com</HostId>
+  <Key>kitten/build/asset/favicon_k4.png</Key>
+  <EC>0026-00000001</EC>
+  <RecommendDoc>https://api.aliyun.com/troubleshoot?q=0026-00000001</RecommendDoc>
+</Error>

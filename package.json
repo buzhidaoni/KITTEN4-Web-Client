@@ -1,0 +1,31 @@
+{
+  "name": "kitten4-web-client",
+  "version": "1.0.0",
+  "description": "KITTEN4 Web Client（KITTEN4 Web网页客户端）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node tools/build.js"
+  },
+  "pkg": {
+    "scripts": [
+      "server.js"
+    ],
+    "assets": [],
+    "targets": [
+      "node18-win-x64"
+    ],
+    "outputPath": "dist"
+  },
+  "dependencies": {
+    "pkg": "^5.8.1",
+    "postject": "^1.0.0-alpha.6",
+    "rcedit": "^5.0.2",
+    "resedit": "^3.1.1",
+    "ws": "^8.23.1"
+  },
+  "license": "MIT",
+  "bin": {
+    "kitten4": "server.js"
+  }
+}
