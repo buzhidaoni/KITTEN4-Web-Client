@@ -1,4 +1,4 @@
-# KITTEN4 Web Client（KITTEN4 Web网页客户端）
+# KITTEN4-Web-Client（KITTEN4 Web网页客户端）
 
 一个可完全离线运行的 Kitten4 图形化编程编辑器本地客户端。编辑器页面、素材、音效、排行榜头像与本地服务均内置在单个可执行文件中，运行时不访问任何外部网络。
 
@@ -64,7 +64,6 @@ web/asset/               加载动画等资源
 web/build/               备用打包资源
 tools/build.js           单文件构建入口
 tools/build-single.js    把 web/ 资源追加到 EXE
-dist/kitten4.exe         最终单文件程序
 dist/使用说明.txt        使用说明
 ```
 
