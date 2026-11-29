@@ -417,7 +417,7 @@
       }
     }
 
-    var forbidden = /^(虚拟手柄|虚拟手表|绿米|Aqara|WIDGET_LVMI|海龟函数|认知AI|分类AI|GameAI)$/;
+    var forbidden = /^(虚拟手柄|虚拟手表|绿米|Aqara|WIDGET_LVMI|海龟函数|认知AI)$/;
     var nodes = dlg.querySelectorAll('div,span,li');
     for (var j = 0; j < nodes.length; j++) {
       var node = nodes[j];
