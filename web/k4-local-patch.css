@@ -17,7 +17,6 @@
 .header_right--3WS8X { gap: 8px !important; }
 [class*=tutorial_modal_container],
 [class*=tutorial_mask],
-[class*=ai-lab-mask],
 [class*=confirm-tips-content] { display: none !important; }
 .blur { filter: none !important; }
 [class*=material-gold],

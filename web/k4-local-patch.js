@@ -458,7 +458,7 @@
   }
 
   function cleanMasks() {
-    var masks = document.querySelectorAll('[class*=tutorial_modal_container],[class*=tutorial_mask],[class*=ai-lab-mask],[class*=confirm-tips-content]');
+    var masks = document.querySelectorAll('[class*=tutorial_modal_container],[class*=tutorial_mask],[class*=confirm-tips-content]');
     for (var i = 0; i < masks.length; i++) masks[i].style.display = 'none';
     var blurs = document.querySelectorAll('.blur');
     for (var j = 0; j < blurs.length; j++) blurs[j].classList.remove('blur');
