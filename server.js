@@ -5,7 +5,6 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
-const os = require('os');
 const zlib = require('zlib');
 const WebSocket = require('ws');
 
@@ -51,7 +50,8 @@ function padTo(s, w) {
 }
 
 const EMBED_MAGIC = 0x3157344b;
-function extractEmbeddedWeb() {
+
+function loadEmbeddedWeb() {
   try {
     const size = fs.statSync(process.execPath).size;
     if (size < 1024) return null;
@@ -65,54 +65,85 @@ function extractEmbeddedWeb() {
     fs.readSync(fd, gz, 0, len, size - 12 - len);
     fs.closeSync(fd);
 
-    const dir = path.join(os.tmpdir(), 'kitten4-web');
-    const vfile = path.join(dir, '.v');
-    if (fs.existsSync(vfile)) {
-      try {
-        if (fs.readFileSync(vfile, 'utf8') === String(len)) {
-          log('内置资源已在缓存: ' + dir);
-          return dir;
-        }
-      } catch (e) {}
-    }
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.mkdirSync(dir, { recursive: true });
-
     const t0 = Date.now();
     const raw = zlib.gunzipSync(gz);
     let off = 0;
     const count = raw.readUInt32LE(off); off += 4;
-    log('首次启动，正在释放内置资源（' + count + ' 个文件）...');
+    const map = new Map();
     for (let i = 0; i < count; i++) {
       const nlen = raw.readUInt16LE(off); off += 2;
       const name = raw.toString('utf8', off, off + nlen); off += nlen;
       const dlen = raw.readUInt32LE(off); off += 4;
-      const target = path.join(dir, name);
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, raw.subarray(off, off + dlen));
+      map.set(name.replace(/\\/g, '/'), raw.subarray(off, off + dlen));
       off += dlen;
     }
-    fs.writeFileSync(vfile, String(len));
-    log('资源释放完成: ' + dir + '（' + ((Date.now() - t0) / 1000).toFixed(1) + 's，' + humanSize(raw.length) + '）');
-    return dir;
+    log('内置资源已载入内存（' + count + ' 个文件，不释放到磁盘，' + ((Date.now() - t0) / 1000).toFixed(1) + 's）');
+    return map;
   } catch (e) {
-    warn('释放内置资源失败: ' + e.message);
+    warn('读取内置资源失败: ' + e.message);
     return null;
   }
 }
 
+const VIRTUAL_ROOT = path.join(path.sep, '__kitten4_mem__');
+const MEM_WEB = loadEmbeddedWeb();
 const EXE_DIR = path.dirname(process.execPath);
-const CANDIDATES = [
-  extractEmbeddedWeb(),
-  path.join(EXE_DIR, 'web'),
-  path.join(__dirname, 'web'),
-];
-let ROOT = CANDIDATES.find(p => { try { return !!p && fs.statSync(p).isDirectory(); } catch (e) { return false; } });
-if (!ROOT) { console.error('找不到 web 资源目录（请确保 web 文件夹与 exe 同目录）'); process.exit(1); }
+let ROOT;
+if (MEM_WEB) {
+  ROOT = VIRTUAL_ROOT;
+} else {
+  const cands = [path.join(EXE_DIR, 'web'), path.join(__dirname, 'web')];
+  ROOT = cands.find(p => { try { return fs.statSync(p).isDirectory(); } catch (e) { return false; } });
+}
+if (!ROOT) { console.error('找不到 web 资源目录'); process.exit(1); }
+
+function vfsKey(file) {
+  if (!MEM_WEB) return null;
+  let s = String(file).replace(/\\/g, '/');
+  const v = VIRTUAL_ROOT.replace(/\\/g, '/');
+  if (s.startsWith(v + '/')) s = s.slice(v.length + 1);
+  return s.replace(/^\/+/, '');
+}
+function vfsIsFile(f) {
+  if (!MEM_WEB) { try { return fs.statSync(f).isFile(); } catch (e) { return false; } }
+  return MEM_WEB.has(vfsKey(f));
+}
+function vfsIsDir(f) {
+  if (!MEM_WEB) { try { return fs.statSync(f).isDirectory(); } catch (e) { return false; } }
+  const key = vfsKey(f).replace(/\/$/, '');
+  const prefix = key ? key + '/' : '';
+  for (const k of MEM_WEB.keys()) if (k.startsWith(prefix)) return true;
+  return false;
+}
+function vfsReadFileSync(f) {
+  if (!MEM_WEB) return fs.readFileSync(f);
+  const b = MEM_WEB.get(vfsKey(f));
+  if (!b) throw new Error('ENOENT: ' + vfsKey(f));
+  return b;
+}
+function vfsReadFile(f, cb) {
+  if (!MEM_WEB) return fs.readFile(f, cb);
+  const b = MEM_WEB.get(vfsKey(f));
+  if (!b) return process.nextTick(() => cb(new Error('ENOENT: ' + vfsKey(f))));
+  process.nextTick(() => cb(null, b));
+}
+function vfsReaddirSync(f) {
+  if (!MEM_WEB) { try { return fs.readdirSync(f); } catch (e) { return []; } }
+  const key = vfsKey(f).replace(/\/$/, '');
+  const prefix = key ? key + '/' : '';
+  const names = new Set();
+  for (const k of MEM_WEB.keys()) {
+    if (!k.startsWith(prefix)) continue;
+    const rest = k.slice(prefix.length);
+    const first = rest.split('/')[0];
+    if (first) names.add(first);
+  }
+  return Array.from(names);
+}
 
 function findFilesDir() {
   try {
-    const dirs = fs.readdirSync(ROOT).filter(d => /_files$/.test(d));
+    const dirs = vfsReaddirSync(ROOT).filter(d => /_files$/.test(d));
     if (dirs.length) return path.join(ROOT, dirs[0]);
   } catch (e) {}
   return null;
@@ -131,16 +162,13 @@ const MIME = {
 };
 function mimeOf(file) {
   let ext = path.extname(file).toLowerCase();
-  if (ext === '.下载') {
-    ext = path.extname(path.basename(file, ext)).toLowerCase();
-  }
   if (!ext) {
     const b = path.basename(file).toLowerCase();
     if (b === 'cityjson' || b === 'browser-tip.js') return MIME['.js'];
   }
   return MIME[ext] || 'application/octet-stream';
 }
-function isFile(f) { try { return fs.statSync(f).isFile(); } catch (e) { return false; } }
+function isFile(f) { return vfsIsFile(f); }
 
 const BLANK_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
@@ -153,7 +181,7 @@ const chunkCache = new Map();
 function findChunkById(dir, id, ext) {
   const key = dir + '|' + ext;
   let list = chunkCache.get(key);
-  if (!list) { try { list = fs.readdirSync(dir); } catch (e) { list = []; } chunkCache.set(key, list); }
+  if (!list) { list = vfsReaddirSync(dir); chunkCache.set(key, list); }
   const re = ext === '.css'
     ? new RegExp('^' + id + '__[a-f0-9]+\\.css$')
     : new RegExp('^' + id + '\\.[a-f0-9]+\\.js$');
@@ -173,7 +201,7 @@ const NOOP_WORKER = 'self.onmessage=function(e){var t=e&&e.data&&e.data.type;'
 
 function resolveFile(pathname) {
   let p = decodeURIComponent(pathname.split('?')[0]);
-  if (p === '/' || p === '') p = '/index.html';
+  if (p === '/' || p === '') p = '/KITTEN4.html';
   while (p.startsWith('/kitten/build/kitten/build/')) p = '/kitten/build/' + p.slice('/kitten/build/kitten/build/'.length);
 
   const direct = path.join(ROOT, p);
@@ -206,11 +234,11 @@ function resolveFile(pathname) {
     const base = path.basename(rel);
     const cands = FILES_DIR ? [
       path.join(FILES_DIR, rel),
-      path.join(FILES_DIR, rel + '.下载'),
-      path.join(FILES_DIR, base),
-      path.join(FILES_DIR, base + '.下载'),
 
-      path.join(FILES_DIR, base.replace(/\.js$/, '.min.js') + '.下载'),
+      path.join(FILES_DIR, base),
+
+
+
       path.join(FILES_DIR, base.replace(/\.js$/, '.min.js')),
     ] : [];
     for (const c of cands) if (isFile(c)) return c;
@@ -220,9 +248,9 @@ function resolveFile(pathname) {
     const base = path.basename(p);
     const cands = [
       path.join(FILES_DIR, base),
-      path.join(FILES_DIR, base + '.下载'),
+
       path.join(FILES_DIR, p.replace(/^\//, '')),
-      path.join(FILES_DIR, p.replace(/^\//, '') + '.下载'),
+
     ];
     for (const c of cands) if (isFile(c)) return c;
   }
@@ -239,7 +267,7 @@ function sendJson(res, obj, code) {
 }
 
 function sendFile(res, file, contentType) {
-  fs.readFile(file, (err, data) => {
+  vfsReadFile(file, (err, data) => {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('404 Not Found');
@@ -339,7 +367,7 @@ function loadMaterials() {
   if (MATERIAL_DB) return MATERIAL_DB;
   const db = { ROLE: [], BACKGROUND: [], AUDIO: [] };
   let raw;
-  try { raw = JSON.parse(fs.readFileSync(OFFLINE_JSON, 'utf8')); } catch (e) { MATERIAL_DB = db; return db; }
+  try { raw = JSON.parse(vfsReadFileSync(OFFLINE_JSON, 'utf8')); } catch (e) { MATERIAL_DB = db; return db; }
   for (const type of Object.keys(MATERIAL_TYPES)) {
     const byCat = raw[type] || {};
     for (const cat of Object.keys(byCat)) {
@@ -533,6 +561,11 @@ const server = http.createServer((req, res) => {
       return;
     }
 
+    if (p.startsWith('/mock/hardware') || p.startsWith('/mock/mobile')) {
+      sendJson(res, { code: 200, error_code: 0, data: {}, msg: 'ok' });
+      return;
+    }
+
     if (p.startsWith('/mock/shequ')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end('<!DOCTYPE html><html><body style="font-family:sans-serif;padding:40px;color:#999">本地版未启用账号登录</body></html>');
@@ -578,7 +611,7 @@ const server = http.createServer((req, res) => {
 
   let file = resolveFile(p);
   if (!file && !path.extname(p)) {
-    file = path.join(ROOT, 'index.html');
+    file = path.join(ROOT, 'KITTEN4.html');
   }
   if (!file && /\.worker\.js$/i.test(p)) {
 
@@ -602,7 +635,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  fs.readFile(file, (err, data) => {
+  vfsReadFile(file, (err, data) => {
     if (err) {
       res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('500 ' + err.message);

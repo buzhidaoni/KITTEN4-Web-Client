@@ -1,5 +1,6 @@
 node_modules/
 dist/*.exe
+dist/kitten4-linux
 .qa*/
 *.log
 .DS_Store
