@@ -41,6 +41,9 @@
 .entity_wrap--3BHkT:hover .delete_icon--R4Rze { display: block !important; }
 [class*="entity_wrap--"]:not(:hover) [class*="delete_icon"] { display: none !important; }
 [data-report-click="角色栏-随机添加"] { display: none !important; }
+[data-report-click="MIDI-添加MIDI"],
+.add_audio_btn--28u0v,
+[class*=wood_panel] { display: none !important; }
 #__k4_import_loader.tc-loader-wrap--28Vut { z-index: 9999; background: #f9f9f9; }
 #__k4_import_loader .k4-loader-video video { object-fit: contain; }
 .connection-status--3j7U1 { display: none !important; }

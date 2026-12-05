@@ -417,7 +417,7 @@
       }
     }
 
-    var forbidden = /^(虚拟手柄|虚拟手表|绿米|Aqara|WIDGET_LVMI|海龟函数|认知AI)$/;
+    var forbidden = /^(虚拟手柄|虚拟手表|绿米|Aqara|WIDGET_LVMI|海龟函数|源码图鉴-海龟函数|AR|MIDI音乐|认知AI)$/;
     var nodes = dlg.querySelectorAll('div,span,li');
     for (var j = 0; j < nodes.length; j++) {
       var node = nodes[j];
@@ -428,6 +428,31 @@
       var target = node.closest ? (node.closest('[class*=category_item]') || node) : node;
       if (!target || target === dlg) continue;
       target.setAttribute('data-k4lab', '1');
+      target.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  var REMOVED_LABEL = /^(AR|MIDI音乐|海龟函数|源码图鉴-海龟函数)$/;
+  var REMOVED_MARK = /^(MIDI-添加MIDI|源码图鉴-海龟函数)$/;
+  function hideRemovedExtensions() {
+    var els = document.querySelectorAll('[data-report-click],[class*=category_item],[class*=extension_item],[class*=add_btn_text],[class*=wood_panel]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.getAttribute('data-k4removed')) continue;
+      var cls = (el.getAttribute('class') || '');
+      var mark = el.getAttribute('data-report-click') || '';
+      if (/wood_panel/.test(cls) || REMOVED_MARK.test(mark)) {
+        var box = el.closest ? (el.closest('[class*=category_item]') || el.closest('[class*=extension_item]') || el.closest('.k4-old-btn') || el) : el;
+        el.setAttribute('data-k4removed', '1');
+        box.style.setProperty('display', 'none', 'important');
+        continue;
+      }
+      if (el.children.length) continue;
+      if (el.closest && el.closest('.blocklySvg')) continue;
+      var t = (el.textContent || '').trim();
+      if (!REMOVED_LABEL.test(t)) continue;
+      var target = el.closest ? (el.closest('[class*=category_item]') || el.closest('[class*=extension_item]') || el.closest('.k4-old-btn') || el) : el;
+      el.setAttribute('data-k4removed', '1');
       target.style.setProperty('display', 'none', 'important');
     }
   }
@@ -517,6 +542,7 @@
     try { blockExternalLinks(); } catch (e) {}
     try { cleanLoginDialog(); } catch (e) {}
     try { cleanMasks(); } catch (e) {}
+    try { hideRemovedExtensions(); } catch (e) {}
     try { guardLoader(); } catch (e) {}
     var dlgs = document.querySelectorAll('.old-k4-dialog');
     for (var i = 0; i < dlgs.length; i++) {
