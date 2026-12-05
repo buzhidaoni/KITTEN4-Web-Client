@@ -1,7 +1,7 @@
 {
   "name": "kitten4-web-client",
-  "version": "4.3.0",
-  "description": "KITTEN4 Web Client（KITTEN4 Web网页客户端）",
+  "version": "4.4.0",
+  "description": "KITTEN4 网页客户端",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

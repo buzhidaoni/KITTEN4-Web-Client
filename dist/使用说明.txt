@@ -1,10 +1,10 @@
 ================================================
-  KITTEN4 Web Client（KITTEN4 Web网页客户端） 4.3
+  KITTEN4 网页客户端 4.4
 ================================================
 
 【下载】
-Windows推荐下载：https://github.com/buzhidaoni/KITTEN4-Web-Client/releases/download/4.3/kitten4.exe
-Linux推荐下载：https://github.com/buzhidaoni/KITTEN4-Web-Client/releases/download/4.3/kitten4-linux
+Windows推荐下载：https://github.com/buzhidaoni/KITTEN4-Web-Client/releases/download/4.4/kitten4.exe
+Linux推荐下载：https://github.com/buzhidaoni/KITTEN4-Web-Client/releases/download/4.4/kitten4-linux
 
 【启动】
 Windows：双击 kitten4.exe，不需要任何其他文件。

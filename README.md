@@ -1,4 +1,4 @@
-# KITTEN4-Web-Client（KITTEN4 Web网页客户端）
+# KITTEN4-Web-Client（KITTEN4 网页客户端）
 
 一个可完全离线运行的 Kitten4 图形化编程编辑器本地客户端。编辑器页面、素材、音效、排行榜头像与本地服务均内置在单个可执行文件中，运行时不访问任何外部网络。
 

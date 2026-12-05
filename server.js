@@ -719,7 +719,7 @@ server.listen(PORT, '127.0.0.1', () => {
   const addr = `http://127.0.0.1:${PORT}/`;
   const line = '='.repeat(60);
   console.log(line);
-  console.log('  KITTEN4 Web Client（KITTEN4 Web网页客户端）');
+  console.log('  KITTEN4 网页客户端');
   console.log('  已启动: ' + addr);
   console.log('  端口: ' + PORT);
   console.log('  资源目录: ' + ROOT);
